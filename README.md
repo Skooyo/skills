@@ -6,6 +6,7 @@ Claude Code skills for writing that people can actually read: reports built from
 |---|---|
 | [`report-builder`](report-builder/SKILL.md) | Turns "make a report" or "explain X" into a visual page: one diagram, screenshot or chart per section, short text beside it, jargon explained up front. |
 | [`write-like-me`](write-like-me/SKILL.md) | Rewrites issues, PR bodies, comments and messages in Skooy's voice. Easy to swap for your own. |
+| [`what`](what/SKILL.md) | Type `/what` after a long answer: Claude says it again in about 60 casual words. |
 
 ## Install
 
@@ -14,13 +15,14 @@ With the [skills CLI](https://skills.sh):
 ```bash
 npx skills add https://github.com/Skooyo/skills --skill report-builder
 npx skills add https://github.com/Skooyo/skills --skill write-like-me
+npx skills add https://github.com/Skooyo/skills --skill what
 ```
 
 Or copy the folders into your skills directory:
 
 ```bash
 git clone https://github.com/Skooyo/skills.git
-cp -r skills/report-builder skills/write-like-me ~/.claude/skills/
+cp -r skills/report-builder skills/write-like-me skills/what ~/.claude/skills/
 ```
 
 Start a new Claude Code session so it picks them up.
@@ -79,6 +81,14 @@ It writes lowercase for chat and small repos, and normal capitals for work messa
 
 > [!TIP]
 > To make it your voice, open `write-like-me/SKILL.md`, replace "Skooy" with your name, and swap the examples for 5 to 10 messages you really sent. The steps are at the bottom of the file.
+
+## what
+
+Type `/what` when Claude's last answer was too long or too technical. It says it again in 2 to 5 lowercase lines, about 60 words: what happened, what's next, and the one question you need to answer. It borrows its voice from `write-like-me`, so it sounds like you explaining it to a friend.
+
+> the login fix is in, cause was the session cookie expiring before the refresh ran so you got kicked out every hour. i moved the refresh earlier and the 3 login tests pass now. should i push it?
+
+It only runs when you type `/what`, never on its own.
 
 ## Use them together
 
