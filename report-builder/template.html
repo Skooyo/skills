@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- EXAMPLE: everything between EXAMPLE comments is a worked sample about a made-up shop. Replace all of it. -->
+<title>Checkout discount bug</title>
+<meta name="claude:search" content="A visual explainer of one bug: what goes wrong, who it hits, the broken flow next to the fixed flow, and what is left to decide. Story chapters, each with a flowchart, screenshot or chart beside short text.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work explainer, casual, told in order
+   IDEA a field guide: each chapter is one stop with its picture beside it
+   PICTURE the hero diagram sums up the whole report; every chapter has its own visual
+   COLOUR white or near-black ground, ink, one blue for "look here", red only for broken, green only for fixed
+   TYPE Inter for everything, weight for contrast
+   LAYOUT text left and visual right above 900px; stacked, visual under its text, below */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111417);--ink:light-dark(#15181b,#e9edf0);--mut:light-dark(#5a636b,#9aa6af);--line:light-dark(#dde3e7,#2a3138);--panel:light-dark(#f3f6f8,#191e23);--blue:light-dark(#1f5fd6,#7aa7ff);--bad:light-dark(#c62828,#ff7b72);--badbg:light-dark(#fdeceb,#2d1614);--good:light-dark(#1b7f3b,#5fd38a);--goodbg:light-dark(#e8f5ec,#12271a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block;border:1px solid var(--line);border-radius:6px}
+code{font:14px/1.4 ui-monospace,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+a{color:var(--blue)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1160px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.08;letter-spacing:-.02em;font-weight:800;margin:0 0 14px;text-wrap:balance;max-width:22ch}
+h2{font-size:clamp(24px,3vw,30px);line-height:1.15;letter-spacing:-.015em;font-weight:750;margin:0 0 12px;text-wrap:balance}
+p{margin:0 0 12px;max-width:62ch}
+.lead{font-size:20px;line-height:1.5;max-width:52ch}
+.mut{color:var(--mut)}
+.hero{display:grid;gap:28px}
+.nav{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;padding:10px max(5vw,16px);border-block:1px solid var(--line);background:var(--bg)}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0}.nav a:hover{color:var(--blue)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:3}}
+/* Words you'll see: jargon explained once, up front */
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:8px}
+.terms div{background:var(--panel);border-radius:6px;padding:12px 14px;font-size:15px}
+.terms b{display:block;font-size:16px}
+/* A chapter: number, heading that states the point, short text, its visual */
+.ch{display:grid;gap:20px 40px;padding-block:36px;border-top:1px solid var(--line)}
+@media(min-width:900px){.ch{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}}
+.num{font-size:15px;font-weight:700;color:var(--blue);margin-bottom:6px}
+.say{border-left:4px solid var(--blue);background:var(--panel);padding:10px 14px;border-radius:0 6px 6px 0;margin:4px 0 12px;max-width:62ch}
+/* Visuals: every one is a <figure class="vis ..."> */
+.vis{margin:0;display:grid;gap:8px}
+.vis figcaption{font-size:14px;color:var(--mut)}
+/* block + inline svg: a wide diagram scrolls from its left edge instead of being cut on both sides */
+.mermaid{background:var(--panel);border-radius:6px;padding:16px;overflow-x:auto;text-align:center;font-size:15px;margin:0}
+.mermaid>svg{display:inline-block;max-width:none}
+.pair{display:grid;gap:12px}
+@media(min-width:620px){.pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.side{display:grid;gap:8px;align-content:start}
+.tag{justify-self:start;font-size:13px;font-weight:700;padding:2px 10px;border-radius:12px}
+.tag.bad{background:var(--badbg);color:var(--bad)}.tag.good{background:var(--goodbg);color:var(--good)}
+.mock{background:var(--panel);border-radius:6px;padding:18px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px}
+.figs div{background:var(--panel);border-radius:6px;padding:14px}
+.figs b{display:block;font-size:clamp(28px,4vw,38px);line-height:1.1;font-weight:800;white-space:nowrap}
+.figs span{font-size:14px;color:var(--mut)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.steps li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.steps li::before{content:attr(data-n);font-weight:800;color:var(--blue)}
+.steps li.now::before{color:var(--bad)}
+.board{width:100%;border-collapse:collapse;font-size:15px}
+.board th,.board td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.ok{color:var(--good);font-weight:700;white-space:nowrap}.no{color:var(--bad);font-weight:700;white-space:nowrap}
+.scroll{overflow-x:auto}
+details{margin-top:10px;font-size:15px}
+summary{cursor:pointer;color:var(--mut);font-weight:600;min-height:32px}
+.todo{counter-reset:t;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.todo li{counter-increment:t;display:grid;grid-template-columns:2em minmax(0,1fr);gap:8px;background:var(--panel);border-radius:6px;padding:12px 14px}
+.todo li::before{content:counter(t);font-weight:800;color:var(--blue)}
+@media(max-width:600px){.lead{font-size:18px}.ch{padding-block:28px}}
+</style>
+</head>
+<body>
+<!-- HERO: the finding as the title, the answer in 1 or 2 sentences, one picture that sums up the whole report. -->
+<header class="band"><div class="wrap hero">
+  <div>
+    <!-- EXAMPLE -->
+    <h1>Discount codes cut the price, then checkout adds it back</h1>
+    <p class="lead">Since the 3 Dec update, a customer sees the discount in the cart but pays full price. It hits every code, and the fix is a 1-line change in how checkout reads the total.</p>
+    <!-- /EXAMPLE -->
+  </div>
+  <figure class="vis">
+    <!-- EXAMPLE -->
+    <pre class="mermaid">flowchart LR
+  A[Cart shows RM 90]:::good --> B[Checkout reads the old total]:::bad --> C[Customer pays RM 100]:::bad</pre>
+    <figcaption>The whole bug in one line: the discount gets lost between the cart and checkout.</figcaption>
+    <!-- /EXAMPLE -->
+  </figure>
+</div></header>
+<nav class="nav" aria-label="Chapters"><a href="#words">Words you'll see</a><a href="#c1">1. What goes wrong</a><a href="#c2">2. Why</a><a href="#c3">3. The fix</a><a href="#c4">4. What's left</a></nav>
+<main class="band" style="padding-top:8px"><div class="wrap">
+  <!-- WORDS YOU'LL SEE: every term a non-expert might not know, explained in under 15 words. Also explain each one in brackets at its first use. -->
+  <section id="words" style="padding-block:24px">
+    <h2>Words you'll see</h2>
+    <div class="terms">
+      <!-- EXAMPLE -->
+      <div><b>Cart total</b>What the customer sees before paying.</div>
+      <div><b>Checkout total</b>What the payment page charges. It should match the cart.</div>
+      <div><b>Cache</b>A saved copy of a number, so the app doesn't work it out again.</div>
+      <!-- /EXAMPLE -->
+    </div>
+  </section>
+  <!-- CHAPTER: heading states the point. At most 3 short paragraphs. Exactly one figure.vis (a pair counts as one). Tech detail goes in <details>. -->
+  <section class="ch" id="c1">
+    <div>
+      <div class="num">1</div>
+      <!-- EXAMPLE -->
+      <h2>The cart is right, the payment page isn't</h2>
+      <p>A customer types <code>SAVE10</code>, the cart drops from RM 100 to RM 90, and that looks fine. Then the payment page charges RM 100.</p>
+      <p class="say">In plain words: we show one price and charge another, which is the kind of bug that gets refund requests.</p>
+      <!-- /EXAMPLE -->
+    </div>
+    <figure class="vis">
+      <!-- EXAMPLE: a before/after screenshot pair. Use <img src="..."> with real screenshots. -->
+      <div class="pair">
+        <div class="side"><span class="tag bad">Broken</span><div class="mock">Cart: <b>RM 90</b><br>Payment page: <b style="color:var(--bad)">RM 100</b></div></div>
+        <div class="side"><span class="tag good">Fixed</span><div class="mock">Cart: <b>RM 90</b><br>Payment page: <b style="color:var(--good)">RM 90</b></div></div>
+      </div>
+      <figcaption>Look at the payment page line: it should match the cart.</figcaption>
+      <!-- /EXAMPLE -->
+    </figure>
+  </section>
+  <section class="ch" id="c2">
+    <div>
+      <div class="num">2</div>
+      <!-- EXAMPLE -->
+      <h2>Checkout reads a saved total from before the code</h2>
+      <p>The cart works out the price fresh each time. Checkout reads the <b>cache</b> (a saved copy of the total), and that copy was saved before the code was typed.</p>
+      <details><summary>For engineers</summary><p><code>checkout.ts:42</code> reads <code>session.cachedTotal</code>. The cart writes <code>cart.total</code> but never refreshes the cache.</p></details>
+      <!-- /EXAMPLE -->
+    </div>
+    <figure class="vis">
+      <!-- EXAMPLE: broken vs fixed flow, the visual you rated most useful -->
+      <div class="pair">
+        <div class="side"><span class="tag bad">Broken</span><pre class="mermaid">flowchart TD
+  A[Type code] --> B[Cart total RM 90]:::good
+  B -.-x C[Checkout reads saved RM 100]:::bad
+  C --> D[Customer pays RM 100]:::bad</pre></div>
+        <div class="side"><span class="tag good">Fixed</span><pre class="mermaid">flowchart TD
+  A[Type code] --> B[Cart total RM 90]
+  B --> C[Checkout reads the cart]:::good
+  C --> D[Customer pays RM 90]:::good</pre></div>
+      </div>
+      <figcaption>Broken: checkout never hears about the discount. Fixed: it reads the cart's total.</figcaption>
+      <!-- /EXAMPLE -->
+    </figure>
+  </section>
+  <section class="ch" id="c3">
+    <div>
+      <div class="num">3</div>
+      <!-- EXAMPLE -->
+      <h2>The fix: read the cart's total, not the saved one</h2>
+      <p>It's one line, and the test now checks 4 kinds of code. All 4 pass.</p>
+      <!-- /EXAMPLE -->
+    </div>
+    <figure class="vis">
+      <!-- EXAMPLE: a pass/fail board. Always the word, never color alone. -->
+      <div class="scroll"><table class="board"><thead><tr><th>Code</th><th>Cart</th><th>Paid</th><th>Result</th></tr></thead><tbody>
+        <tr><td><code>SAVE10</code></td><td>RM 90</td><td>RM 90</td><td class="ok">✓ Pass</td></tr>
+        <tr><td><code>FREESHIP</code></td><td>RM 100</td><td>RM 100</td><td class="ok">✓ Pass</td></tr>
+        <tr><td><code>RM5OFF</code></td><td>RM 95</td><td>RM 95</td><td class="ok">✓ Pass</td></tr>
+        <tr><td>No code</td><td>RM 100</td><td>RM 100</td><td class="ok">✓ Pass</td></tr>
+      </tbody></table></div>
+      <figcaption>Every code now charges what the cart shows.</figcaption>
+      <!-- /EXAMPLE -->
+    </figure>
+  </section>
+  <section class="ch" id="c4">
+    <div>
+      <div class="num">4</div>
+      <!-- EXAMPLE -->
+      <h2>What's left: refund the 37 orders it hit</h2>
+      <p>37 orders paid too much between 3 and 9 Dec, about RM 410 in total.</p>
+      <!-- /EXAMPLE -->
+    </div>
+    <figure class="vis">
+      <!-- EXAMPLE: big figures, then the to-do list -->
+      <div class="figs"><div><b>37</b><span>orders overpaid</span></div><div><b>RM 410</b><span>to refund</span></div><div><b>6 days</b><span>3 to 9 Dec</span></div></div>
+      <ol class="todo"><li>Merge the fix (PR #12).</li><li>Refund the 37 orders. The list is in the PR.</li></ol>
+      <!-- /EXAMPLE -->
+    </figure>
+  </section>
+  <!-- ENGINEER DETAIL: file paths, function names, config. Folded, and not a chapter, so it needs no visual. Optional. -->
+  <section id="eng" style="padding-block:24px;border-top:1px solid var(--line)">
+    <details><summary>For engineers: where it lives</summary>
+      <!-- EXAMPLE --><p><code>src/checkout.ts</code> reads the total. <code>src/cart.ts</code> writes it. The test is <code>test/checkout.spec.ts</code>.</p><!-- /EXAMPLE -->
+    </details>
+  </section>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js" integrity="sha384-rbtjAdnIQE/aQJGEgXrVUlMibdfTSa4PQju4HDhN3sR2PmaKFzhEafuePsl9H/9I" crossorigin="anonymous"></script>
+<script>
+{
+// Mermaid in the page's own colors, drawn again when the viewer switches theme.
+// In a flowchart, :::bad marks a broken step, :::good a fixed one, :::now where things are.
+const probe=document.createElement("i");probe.style.display="none";document.body.append(probe);
+// Mermaid style lines split on commas, so colors go in as #hex, never rgb().
+const col=v=>{probe.style.color=`var(${v})`;return "#"+getComputedStyle(probe).color.match(/\d+/g).slice(0,3).map(x=>(+x).toString(16).padStart(2,"0")).join("")};
+const boxes=[...document.querySelectorAll("pre.mermaid")];
+boxes.forEach(b=>b.dataset.src=b.textContent);
+let n=0;
+async function draw(){
+  if(!window.mermaid)return;
+  const c={bg:col("--bg"),ink:col("--ink"),panel:col("--panel"),line:col("--line"),blue:col("--blue"),bad:col("--bad"),badbg:col("--badbg"),good:col("--good"),goodbg:col("--goodbg"),mut:col("--mut")};
+  // useMaxWidth:false keeps 15px text; a diagram too wide for its box scrolls instead of shrinking.
+  mermaid.initialize({startOnLoad:false,securityLevel:"strict",theme:"base",flowchart:{useMaxWidth:false},sequence:{useMaxWidth:false},fontFamily:"Inter, system-ui, sans-serif",
+    themeVariables:{background:c.panel,primaryColor:c.bg,primaryTextColor:c.ink,primaryBorderColor:c.mut,lineColor:c.mut,textColor:c.ink,fontSize:"15px",
+      actorBkg:c.bg,actorBorder:c.mut,actorTextColor:c.ink,signalColor:c.ink,signalTextColor:c.ink,noteBkgColor:c.panel,noteTextColor:c.ink,noteBorderColor:c.line}});
+  const defs=`\nclassDef bad fill:${c.badbg},stroke:${c.bad},color:${c.ink},stroke-width:2px\nclassDef good fill:${c.goodbg},stroke:${c.good},color:${c.ink},stroke-width:2px\nclassDef now fill:${c.bg},stroke:${c.blue},color:${c.ink},stroke-width:3px`;
+  for(const b of boxes){
+    const src=b.dataset.src.trim(),flow=/^(flowchart|graph)\b/.test(src);
+    const id=`m${n++}`,text=flow?src+defs:src;
+    // A bad diagram shows its source, not Mermaid's error bomb at the page bottom.
+    if(!(await mermaid.parse(text,{suppressErrors:true}))){b.textContent=src;b.title="Diagram has a syntax error";continue}
+    try{const {svg}=await mermaid.render(id,text);b.innerHTML=svg}
+    catch(e){b.textContent=src;document.getElementById("d"+id)?.remove()}
+  }
+}
+// Mermaid measures label text, so it waits for the web font or the boxes come out too small.
+document.fonts.ready.then(draw);
+const watch=new MutationObserver(draw);watch.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",draw);
+}
+</script>
+</body>
+</html>
